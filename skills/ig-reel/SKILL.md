@@ -14,12 +14,15 @@ description: >-
 Turns one raw idea into a Reel that somebody finishes.
 
 Two tools live in this folder and they both actually run. Use them. Do not
-eyeball the hook and do not guess at the length.
+eyeball the hook and do not guess at the length. Call them by the full path
+below (Claude Code fills in `${CLAUDE_SKILL_DIR}`), because the user's working
+folder is not this one. Write `hooks.txt` and `script.txt` to a scratch folder.
+`hookscore.py` exits 1 when no hook reaches 50; that is a verdict, not a crash.
 
 ```bash
-python3 hookscore.py hooks.txt              # rank your hook options
-python3 hookscore.py --hook "one line"      # score a single one
-python3 beats.py script.txt --target 30     # timed beat sheet before you shoot
+python3 "${CLAUDE_SKILL_DIR}/hookscore.py" hooks.txt              # rank your hook options
+python3 "${CLAUDE_SKILL_DIR}/hookscore.py" --hook "one line"      # score a single one
+python3 "${CLAUDE_SKILL_DIR}/beats.py" script.txt --target 30     # timed beat sheet before you shoot
 ```
 
 ## Before you write
@@ -29,7 +32,7 @@ python3 beats.py script.txt --target 30     # timed beat sheet before you shoot
    to. If it does not exist, ask for **three of their own reels**, transcribe or
    read them, infer the voice, and write the file. A script in the wrong voice
    is unusable, because they have to say it out loud.
-2. Read `hooks.json` in this folder. 26 formulas, each with a template, a filled
+2. Read `${CLAUDE_SKILL_DIR}/hooks.json`. 26 formulas, each with a template, a filled
    example, the on-screen version, what it is for, and how it gets ruined.
    Four of them are in there because they kept turning up in real hooks, not
    because they completed a pattern.
@@ -83,7 +86,7 @@ separate list with timings, and then:
 
 ```
 REEL READY
-hook:       #3 Nobody Tells You, scored 86 STRONG
+hook:       #2 Negative Command, scored 81.8 STRONG
 length:     28.4s across 9 beats at 165 wpm
 on-screen:  6 cards
 humanizer:  4 artefacts stripped, human score 81 PASS
@@ -134,14 +137,14 @@ Write it separately, every time. It is read before it is heard.
 ```
 
 ```
-HOOKS  (scored)
-  86  STRONG  #5  Time Collapse   "Proposals used to take me five hours. Twenty minutes now."
-                                  on screen: 5 HOURS -> 20 MIN
-  71  STRONG  #1  Cost Confession "I billed four hours a week for formatting. For two years."
-                                  on screen: 2 YEARS WASTED
-  54  OK      #9  The Steal       "Steal the proposal template that did it."
-                                  on screen: STEAL THIS
+HOOKS  (scored by hookscore.py)
+  81.8  STRONG  #2  Negative Command "Stop spending five hours on proposals. Mine take twenty minutes."
+                                     on screen: 5 HOURS -> 20 MIN
+  80.8  STRONG  #1  Cost Confession  "I wasted two years billing four hours a week for formatting."
+                                     on screen: 2 YEARS WASTED
+  76.8  STRONG  #9  The Steal        "Steal the template that cut my proposals from 5 hours to 20 minutes."
+                                     on screen: STEAL THIS
 
-Shooting #5: the ratio is believable, it reads in one glance on screen,
+Shooting #2: the ratio is believable, it reads in one glance on screen,
 and the number is yours.
 ```

@@ -41,6 +41,12 @@ Or as a plugin:
 /plugin install instagram-agent
 ```
 
+This fork also commits the skills under `.claude/skills/`, so `/ig-reel` and
+the rest load in any Claude Code session that has the repo checked out
+(including cloud sessions with this repo attached). `skills/` is the source;
+after editing it, run `sh scripts/sync-claude-skills.sh` and commit both
+(`--check` reports stale copies).
+
 Project-local instead of global: copy the same folders into your repo's
 `.claude/skills/`. No Claude Code at all? Paste any single `SKILL.md` at the top
 of a chat and it runs as a mode. You lose the five Python tools, which is most
