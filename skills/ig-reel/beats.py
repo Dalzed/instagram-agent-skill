@@ -29,6 +29,18 @@ import sys
 WORD_RE = re.compile(r"[A-Za-z0-9$%'’-]+")
 SENT_RE = re.compile(r"[^.!?]+[.!?]*")
 CONCRETE_RE = re.compile(r"\$\s?\d|\b\d[\d,.]*\b|(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
+# Spoken numbers count as concrete, as they do in hookscore.py: a voiceover says
+# "five dollars", not "$5". "one" and "first" stay out because they are filler.
+SPOKEN_NUMBERS = {
+    "zero", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    "ten", "eleven", "twelve", "fifteen", "twenty", "thirty", "forty", "fifty",
+    "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million",
+    "billion", "dozen", "half", "twice", "triple",
+}
+MONEY_WORDS = {
+    "dollars", "dollar", "bucks", "grand", "percent", "cents",
+    "millionaire", "billionaire", "revenue", "profit", "salary", "rent",
+}
 STOPWORDS = {
     "the", "a", "an", "and", "or", "but", "if", "of", "to", "in", "on", "for",
     "with", "that", "this", "it", "is", "are", "was", "were", "be", "been",
@@ -45,6 +57,15 @@ ABSTRACT_RUN = 3         # beats in a row with nothing checkable in them.
 def words(text):
     # "$18,000" is one word when it is spoken, so it is one word here too.
     return WORD_RE.findall(re.sub(r"(?<=\d),(?=\d)", "", text))
+
+
+def concrete(text):
+    """Digits, prices and names, plus numbers said out loud."""
+    regex_hits = [m for m in CONCRETE_RE.findall(text)
+                  if m.lower() not in SPOKEN_NUMBERS and m.lower() not in MONEY_WORDS]
+    spoken = [w for w in (x.lower().strip("'’") for x in words(text))
+              if w in SPOKEN_NUMBERS or w in MONEY_WORDS]
+    return len(regex_hits) + len(spoken)
 
 
 def pretty(token):
@@ -98,7 +119,7 @@ def analyse(raw, wpm=165, target=None):
             "dur": round(dur, 2),
             "words": n,
             "text": text,
-            "concrete": len(CONCRETE_RE.findall(text)),
+            "concrete": concrete(text),
             "label": "",
             "flags": [],
         })

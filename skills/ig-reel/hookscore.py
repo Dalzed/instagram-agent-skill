@@ -138,7 +138,9 @@ def check_length(text):
 def check_specificity(text):
     """One concrete thing beats three abstract ones."""
     nums = [n.strip() for n in NUMBER_RE.findall(text) if n.strip()]
-    propers = set(PROPER_RE.findall(text))
+    # A sentence-initial "Twenty" is a number, not a name: count it once.
+    propers = {p for p in PROPER_RE.findall(text)
+               if p.lower() not in SPOKEN_NUMBERS and p.lower() not in MONEY_WORDS}
     low = [w.lower().strip("'’") for w in words(text)]
     spoken = [w for w in low if w in SPOKEN_NUMBERS or w in MONEY_WORDS]
     hits = len(nums) + len(propers) + len(spoken)
@@ -306,7 +308,10 @@ def main():
     else:
         render_table(sorted(payload, key=lambda r: -r["score"]))
 
-    sys.exit(0 if max(p["score"] for p in payload) >= 70 else 1)
+    # Exit 1 only when no hook reaches OK (50), the same line the report and
+    # SKILL.md draw. Failing on anything under STRONG made a usable hook look
+    # like a crashed tool.
+    sys.exit(0 if max(p["score"] for p in payload) >= 50 else 1)
 
 
 if __name__ == "__main__":
